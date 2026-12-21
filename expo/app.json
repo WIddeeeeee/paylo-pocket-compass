@@ -27,7 +27,8 @@
       "expo-font"
     ],
     "android": {
-      "package": "app.p01fa35b4c76e4f7e9e30e9cba5143798"
+      "package": "app.p01fa35b4c76e4f7e9e30e9cba5143798",
+      "versionCode": 2
     }
   }
 }
