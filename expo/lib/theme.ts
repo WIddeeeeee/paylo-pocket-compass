@@ -11,43 +11,55 @@ export const space = { inline: 4, stack: 8, item: 12, inset: 16, margin: 20, gro
 export const hairline = StyleSheet.hairlineWidth;
 
 // Hex mirror of the RGB channels in global.css — change a token in both places.
+// Paylo's idea: money, engraved. Every figure exact, every surface a note. Motion verb: settle.
+// `note*` is the engraved band (the Money top, the card, a receipt): deep banknote green in both appearances.
 export const palette = {
   light: {
-    background: "#f2f2f7",
-    foreground: "#000000",
+    background: "#f6f8f6",
+    foreground: "#0e1a14",
     card: "#ffffff",
-    cardForeground: "#000000",
-    primary: "#0040dd",
+    cardForeground: "#0e1a14",
+    primary: "#0f5c3f",
     primaryForeground: "#ffffff",
-    secondary: "#e5e5ea",
-    secondaryForeground: "#000000",
-    muted: "#e5e5ea",
-    mutedForeground: "#5c5c61",
-    destructive: "#d70015",
+    secondary: "#e6eae7",
+    secondaryForeground: "#0e1a14",
+    muted: "#e6eae7",
+    mutedForeground: "#56615b",
+    destructive: "#c4281c",
     destructiveForeground: "#ffffff",
-    border: "#e7e7e8",
-    input: "#e5e5ea",
+    border: "#dde2de",
+    input: "#e6eae7",
+    note: "#0b3d2b",
+    noteLit: "#15563f",
+    noteInk: "#f1f8f3",
+    noteMuted: "#a9cdb9",
+    noteLine: "#3f8f6c",
   },
   dark: {
-    background: "#000000",
-    foreground: "#ffffff",
-    card: "#1c1c1e",
-    cardForeground: "#ffffff",
-    primary: "#409cff",
-    primaryForeground: "#000000",
-    secondary: "#2c2c2e",
-    secondaryForeground: "#ffffff",
-    muted: "#2c2c2e",
-    mutedForeground: "#98989d",
-    destructive: "#ff453a",
-    destructiveForeground: "#000000",
-    border: "#38383a",
-    input: "#2c2c2e",
+    background: "#0a120e",
+    foreground: "#eef3ef",
+    card: "#131d18",
+    cardForeground: "#eef3ef",
+    primary: "#5fcb9a",
+    primaryForeground: "#06281a",
+    secondary: "#1c2822",
+    secondaryForeground: "#eef3ef",
+    muted: "#1c2822",
+    mutedForeground: "#9ba9a1",
+    destructive: "#ff6a5c",
+    destructiveForeground: "#2a0500",
+    border: "#26332c",
+    input: "#1c2822",
+    note: "#103a29",
+    noteLit: "#185a43",
+    noteInk: "#f1f8f3",
+    noteMuted: "#a9cdb9",
+    noteLine: "#3f8f6c",
   },
 } as const;
 
 export type ColorScheme = keyof typeof palette;
-export type ThemeColors = (typeof palette)[ColorScheme];
+export type ThemeColors = { [K in keyof (typeof palette)["light"]]: string };
 
 // NativeWind's store is what `dark:` utilities read, so hook colors and utilities cannot disagree.
 export function useAppColorScheme(): ColorScheme {

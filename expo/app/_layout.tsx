@@ -17,7 +17,8 @@ import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
-import { navigationThemes, useAppColorScheme } from "../lib/theme";
+import { useHeaderOptions } from "../lib/nav";
+import { navigationThemes, palette, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
@@ -57,6 +58,7 @@ export const unstable_settings = {
 export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
+  const header = useHeaderOptions();
 
   useLayoutEffect(() => {
     // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
@@ -91,7 +93,22 @@ export default function RootLayout() {
                       headerShown: false,
                       ...platformStackOptions,
                     }}
-                  />
+                  >
+                    <Stack.Screen name="(tabs)" />
+                    <Stack.Screen name="send" options={{ ...header, title: "Send money" }} />
+                    <Stack.Screen name="you" options={{ ...header, title: "You" }} />
+                    <Stack.Screen name="account/[id]" options={{ ...header, title: "" }} />
+                    <Stack.Screen
+                      name="entry/[id]"
+                      options={{
+                        ...header,
+                        title: "",
+                        headerTransparent: true,
+                        headerStyle: { backgroundColor: "transparent" },
+                        headerTintColor: palette[scheme].noteInk,
+                      }}
+                    />
+                  </Stack>
                 </ExpandHost>
                 <ToastHost />
               </ThemeProvider>
