@@ -14,9 +14,11 @@ import { isEmbeddedWeb, LovablePreviewSafeArea } from "../components/lovable-pre
 import { LovablePreviewTextSelection } from "../components/lovable-preview-text-selection";
 import { LovableSimulatorGuard } from "../components/lovable-simulator-guard";
 import { platformStackOptions } from "../components/native/stackOptions";
+import { LovableApiGate } from "../components/lovable-api-gate";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
+import { PeopleSync } from "../lib/account";
 import { useHeaderOptions } from "../lib/nav";
 import { navigationThemes, palette, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
@@ -87,7 +89,9 @@ export default function RootLayout() {
                 <ReduceMotionSync />
                 <OSBridge />
                 <StatusBar style="auto" />
+                <PeopleSync />
                 <ExpandHost>
+                 <LovableApiGate>
                   <Stack
                     screenOptions={{
                       headerShown: false,
@@ -97,6 +101,7 @@ export default function RootLayout() {
                     <Stack.Screen name="(tabs)" />
                     <Stack.Screen name="send" options={{ ...header, title: "Send money" }} />
                     <Stack.Screen name="you" options={{ ...header, title: "You" }} />
+                    <Stack.Screen name="add-person" options={{ ...header, title: "Add a person" }} />
                     <Stack.Screen name="account/[id]" options={{ ...header, title: "" }} />
                     <Stack.Screen
                       name="entry/[id]"
@@ -109,6 +114,7 @@ export default function RootLayout() {
                       }}
                     />
                   </Stack>
+                 </LovableApiGate>
                 </ExpandHost>
                 <ToastHost />
               </ThemeProvider>

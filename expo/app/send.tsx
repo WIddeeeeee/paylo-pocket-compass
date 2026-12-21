@@ -4,6 +4,7 @@ import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { AddPersonTile } from "@/components/paylo/AddPersonTile";
 import { Avatar } from "@/components/paylo/Avatar";
 import { Money } from "@/components/paylo/Money";
 import { Mark } from "@/components/paylo/Rows";
@@ -14,6 +15,7 @@ import { success, tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { checkSend, formatMoney, parseAmount, type SendTarget } from "@/lib/ledger";
 import { keyboardScrollProps } from "@/lib/motion";
+import { useLovableSession } from "@/lib/lovable-auth-phone";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 
@@ -25,6 +27,7 @@ export default function SendScreen() {
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ to?: string }>();
+  const signedIn = useLovableSession().status === "signedIn";
 
   const everyday = bank.accounts.find((a) => a.kind === "everyday") ?? bank.accounts[0];
   // The person paid last comes first and is already chosen.
@@ -35,6 +38,9 @@ export default function SendScreen() {
   const [note, setNote] = useState("");
   const [asked, setAsked] = useState(false);
 
+  // The people can change under the screen (signing in, a person just added): keep the choice on someone who is there.
+  const chosenGone = toKey.startsWith("p:") && !bank.payees.some((p) => p.id === toKey.slice(2));
+  if (chosenGone && people[0]) setToKey(`p:${people[0].id}`);
   const toAccountId = toKey.startsWith("a:") ? toKey.slice(2) : null;
   const to: SendTarget = toAccountId ? { accountId: toAccountId } : { payeeId: toKey.slice(2) };
   const toName = toAccountId ? (bank.accounts.find((a) => a.id === toAccountId)?.name ?? "") : (bank.payees.find((p) => p.id === toKey.slice(2))?.name ?? "");
@@ -51,7 +57,9 @@ export default function SendScreen() {
         ? `You have ${formatMoney(from.balance)} in ${from.name}.`
         : asked && problem === "no-amount"
           ? "Enter how much to send."
-          : null;
+          : asked && problem === "unknown"
+            ? "Choose who to send to."
+            : null;
 
   const submit = () => {
     if (amount === null || problem) {
@@ -120,6 +128,7 @@ export default function SendScreen() {
                 </Pressable>
               );
             })}
+          {signedIn ? <AddPersonTile /> : null}
         </ScrollView>
 
         <View className="px-margin pt-group">
@@ -141,7 +150,7 @@ export default function SendScreen() {
           </View>
           <View className="h-hairline bg-border" />
           <Text accessibilityLiveRegion="polite" className={message ? "pt-stack text-[15px] leading-[20px] text-destructive" : "pt-stack text-[15px] leading-[20px] text-muted-foreground"}>
-            {message ?? `to ${toName}`}
+            {message ?? (toName ? `to ${toName}` : "Add a person to send to")}
           </Text>
         </View>
 

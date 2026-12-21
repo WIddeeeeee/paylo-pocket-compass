@@ -5,6 +5,7 @@ import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
+import { AddPersonTile } from "@/components/paylo/AddPersonTile";
 import { Avatar } from "@/components/paylo/Avatar";
 import { NoteGround } from "@/components/paylo/NoteGround";
 import { Money } from "@/components/paylo/Money";
@@ -13,7 +14,8 @@ import { TabActionFab } from "@/components/tab-action";
 import { useBank } from "@/lib/bank";
 import { readable } from "@/lib/layout";
 import { billsDue, clock, dayLabel, dueLabel, formatMoney, leftAfterBills, shortDate } from "@/lib/ledger";
-import { customer } from "@/lib/sample";
+import { useCustomerName } from "@/lib/account";
+import { useLovableSession } from "@/lib/lovable-auth-phone";
 import { symbolProps } from "@/lib/symbols";
 import { tabAction } from "@/lib/tabs";
 import { space, useThemeColors } from "@/lib/theme";
@@ -25,6 +27,8 @@ export default function MoneyScreen() {
   const clearance = useTabBarClearance();
   const focused = useIsFocused();
   const now = Date.now();
+  const name = useCustomerName();
+  const signedIn = useLovableSession().status === "signedIn";
 
   const everyday = bank.accounts.find((a) => a.kind === "everyday") ?? bank.accounts[0];
   const others = bank.accounts.filter((a) => a.id !== everyday.id);
@@ -65,7 +69,7 @@ export default function MoneyScreen() {
                 onPress={() => router.push("/you")}
                 className="h-[44px] w-[44px] items-center justify-center active:opacity-70"
               >
-                <Avatar name={customer.name} size={36} onNote />
+                <Avatar name={name} size={36} onNote />
               </Pressable>
             </View>
             <View className="px-margin pt-item">
@@ -99,6 +103,7 @@ export default function MoneyScreen() {
                 </Text>
               </Pressable>
             ))}
+            {signedIn ? <AddPersonTile /> : null}
           </ScrollView>
 
           <SectionTitle

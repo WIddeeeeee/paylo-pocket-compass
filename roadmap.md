@@ -1,6 +1,7 @@
 # Roadmap
 
-- [ ] Banking phone app: first screens (accounts, activity, send money, cards) with example data, clearly marked as examples
-- [ ] Real banking services: connect real accounts and payments — Paylo is a licensed bank: reached over HTTPS; waits on the address of Paylo's banking systems, their guide and access details
-- [ ] Sign-in with Google plus a second verification step (2FA), with accounts in Lovable Cloud
-- [ ] Keep everything that is not money (profile, saved people, settings) in Lovable Cloud; money stays only in Paylo's banking systems
+- [x] Banking phone app: Money, Activity, Card, Send money and receipts, with example accounts clearly marked as examples
+- [x] Sign-in with Google (Lovable Auth) and saved people kept in Lovable Cloud
+- [ ] Second verification step (2FA) after Google sign-in — no setting for it was found in the sign-in service or its documentation; waits on the user's choice of how to add it
+- [ ] Real accounts and payments from Paylo's banking systems — the address given (bankingapi.nextnox.work.gd) does not answer; waits on a working address, the technical guide and access details
+- [ ] Move the remaining non-money settings to Lovable Cloud once real accounts replace the examples

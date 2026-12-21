@@ -10,7 +10,7 @@ import { setCardFrozen, setOnlinePayments, useBank } from "@/lib/bank";
 import { tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { spentThisMonth } from "@/lib/ledger";
-import { customer } from "@/lib/sample";
+import { useCustomerName } from "@/lib/account";
 import { radius, space, useThemeColors } from "@/lib/theme";
 
 const mono = Platform.select({ ios: "Menlo", default: "monospace" });
@@ -21,6 +21,7 @@ export default function CardScreen() {
   const c = useThemeColors();
   const clearance = useTabBarClearance();
   const [shown, setShown] = useState(false);
+  const name = useCustomerName();
   const spent = spentThisMonth(bank.entries, "everyday", Date.now());
 
   return (
@@ -58,7 +59,7 @@ export default function CardScreen() {
           </Text>
           <View className="flex-row justify-between">
             <Text style={{ color: c.noteMuted }} className="text-[13px] leading-[18px]">
-              {customer.name}
+              {name}
             </Text>
             <Text style={{ color: c.noteMuted }} className="text-[13px] leading-[18px]">
               {shown ? `Expires ${CARD.expires}` : ""}

@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSyncExternalStore } from "react";
 
-import { type Bank, checkSend, type SendProblem, type SendTarget, send } from "./ledger";
+import { type Bank, checkSend, type Payee, type SendProblem, type SendTarget, send } from "./ledger";
 import { sampleBank } from "./sample";
 
 // The example accounts live on this phone until Paylo's banking systems are connected.
@@ -63,4 +63,13 @@ export function startOver(): Bank {
 
 export function restore(previous: Bank) {
   set(previous);
+}
+
+/** The people to pay: the signed-in customer's saved people from Lovable Cloud, or the example people when signed out. */
+export function setPayees(payees: Payee[] | null) {
+  set({ ...bank, payees: payees ?? sampleBank(Date.now()).payees });
+}
+
+export function addPayee(payee: Payee) {
+  set({ ...bank, payees: [...bank.payees.filter((p) => p.id !== payee.id), payee] });
 }
