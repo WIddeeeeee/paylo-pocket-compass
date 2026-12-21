@@ -1,0 +1,34 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "Paylo: Send Money",
+        "subtitle": "Payments, cards and accounts",
+        "description": "Paylo gives you a simple place to see where your money goes and to send payments to the people you pay most.\n\nSee your spending at a glance. The card screen shows how much you have spent this month and which account it comes from, such as your Everyday account.\n\nBrowse your accounts. Open any account to see the payments going in and out of it, and tap a payment to view its details.\n\nSend a payment. Choose who it goes to, choose the account it comes from, and send.\n\nKeep your people close. Sign in with Google to save the people you pay with to your Paylo account.\n\nPlease note: the accounts and payments shown in this version are examples, and no real money moves.",
+        "keywords": [
+          "transfer",
+          "spending",
+          "wallet",
+          "bank",
+          "budget",
+          "activity",
+          "balance",
+          "pay",
+          "friends",
+          "track"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "Paylo: Send Money",
+        "shortDescription": "See your spending, browse accounts and send payments to the people you pay.",
+        "fullDescription": "Paylo is a clean way to follow your spending and send payments from one app.\n\nStart on the home screen, where your accounts are listed together. Tap See all to view every one. Each account has its own page showing the payments that come in and go out, so it is easy to understand where your money went.\n\nThe card tab shows how much you have spent this month and which account the spending comes from, for example your Everyday account. A glance is enough to check your monthly total.\n\nWhen you want to pay someone, open the send screen, pick the recipient, choose the account to pay from, and send. Every payment has a detail page that you can open from your activity list.\n\nSign in with Google to save the people you pay often. They stay linked to your profile, so the next payment is quicker.\n\nA note on this version: the accounts and payments you see are examples, and no real money moves.\n\nWhat you can do:\n- Review your accounts in one list\n- Check monthly card spending\n- Browse payments in your activity feed\n- Open details for any single payment\n- Send a payment to a saved contact\n- Sign in with Google to keep your contacts"
+      }
+    }
+  }
+}
