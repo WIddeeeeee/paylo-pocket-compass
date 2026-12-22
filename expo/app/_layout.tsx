@@ -22,6 +22,7 @@ import { PeopleSync } from "../lib/account";
 import { useHeaderOptions } from "../lib/nav";
 import { navigationThemes, palette, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
+import { StartupCover } from "../components/paylo/StartupCover";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
 declare const document: {
@@ -117,6 +118,7 @@ export default function RootLayout() {
                  </LovableApiGate>
                 </ExpandHost>
                 <ToastHost />
+                <StartupCover />
               </ThemeProvider>
             </LovableSimulatorGuard>
           </LovablePreviewSafeArea>

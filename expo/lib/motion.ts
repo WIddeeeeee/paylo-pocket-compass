@@ -209,3 +209,15 @@ export function useEntrance(screen: string): (index?: number) => EntryExitAnimat
   }, [screen]);
   return (index = 0) => (first && !reduceMotion ? rise(Math.min(index, STAGGERED) * STAGGER) : undefined);
 }
+
+/**
+ * True only the first time this install mounts the caller, and only once storage has answered; false ever after.
+ * Call it below the root layout's `useEntranceReady` hold, so the answer is already known.
+ */
+export function useFirstLaunch(key: string): boolean {
+  const [first] = useState(() => seenLoaded && !seenScreens.has(key));
+  useEffect(() => {
+    if (seenLoaded) markSeen(key);
+  }, [key]);
+  return first;
+}
