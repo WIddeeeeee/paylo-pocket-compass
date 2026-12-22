@@ -8,6 +8,13 @@
       "when": 1797862262627,
       "tag": "0000_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797955112441,
+      "tag": "0001_bank_core_ledger",
+      "breakpoints": true
     }
   ]
 }

@@ -22,7 +22,7 @@ export default function CardScreen() {
   const clearance = useTabBarClearance();
   const [shown, setShown] = useState(false);
   const name = useCustomerName();
-  const spent = spentThisMonth(bank.entries, "everyday", Date.now());
+  const spent = spentThisMonth(bank.entries, bank.accounts.find((a) => a.kind === "everyday")?.id ?? "", Date.now());
 
   return (
     <ScrollView
@@ -32,7 +32,7 @@ export default function CardScreen() {
     >
       <View
         accessible
-        accessibilityLabel={`Paylo debit card ending ${CARD.last}${bank.cardFrozen ? ", frozen" : ""}`}
+        accessibilityLabel={bank.example ? `Paylo debit card ending ${CARD.last}${bank.cardFrozen ? ", frozen" : ""}` : `Paylo debit card, not issued yet${bank.cardFrozen ? ", frozen" : ""}`}
         style={{
           aspectRatio: 1.586,
           borderRadius: radius.hero,
@@ -55,24 +55,28 @@ export default function CardScreen() {
         </View>
         <View className="gap-inline">
           <Text style={{ color: c.noteInk, fontFamily: mono, letterSpacing: 1 }} className="text-[17px] leading-[22px]">
-            {shown ? CARD.number : `••••  ••••  ••••  ${CARD.last}`}
+            {!bank.example ? "••••  ••••  ••••  ••••" : shown ? CARD.number : `••••  ••••  ••••  ${CARD.last}`}
           </Text>
           <View className="flex-row justify-between">
             <Text style={{ color: c.noteMuted }} className="text-[13px] leading-[18px]">
               {name}
             </Text>
             <Text style={{ color: c.noteMuted }} className="text-[13px] leading-[18px]">
-              {shown ? `Expires ${CARD.expires}` : ""}
+              {bank.example && shown ? `Expires ${CARD.expires}` : ""}
             </Text>
           </View>
         </View>
       </View>
 
-      <View className="pt-inset">
-        <Button variant="tinted" onPress={() => setShown((s) => !s)}>
-          {shown ? "Hide card number" : "Show card number"}
-        </Button>
-      </View>
+      {bank.example ? (
+        <View className="pt-inset">
+          <Button variant="tinted" onPress={() => setShown((s) => !s)}>
+            {shown ? "Hide card number" : "Show card number"}
+          </Button>
+        </View>
+      ) : (
+        <Text className="pt-inset text-[15px] leading-[20px] text-muted-foreground">Your Paylo card hasn't been issued yet. These settings will apply to it when it is.</Text>
+      )}
 
       <View className="mt-group rounded-card bg-card px-inset py-stack">
         <Toggle

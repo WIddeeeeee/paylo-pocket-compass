@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/Input";
 import { sendMoney, useBank } from "@/lib/bank";
 import { success, tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
-import { checkSend, formatMoney, parseAmount, type SendTarget } from "@/lib/ledger";
+import { checkSend, formatMoney, parseAmount, type SendTarget, TRANSFER_LIMIT } from "@/lib/ledger";
 import { keyboardScrollProps } from "@/lib/motion";
 import { useLovableSession } from "@/lib/lovable-auth-phone";
 import { symbolProps } from "@/lib/symbols";
@@ -37,6 +37,8 @@ export default function SendScreen() {
   const [amountText, setAmountText] = useState("");
   const [note, setNote] = useState("");
   const [asked, setAsked] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   // The people can change under the screen (signing in, a person just added): keep the choice on someone who is there.
   const chosenGone = toKey.startsWith("p:") && !bank.payees.some((p) => p.id === toKey.slice(2));
@@ -53,6 +55,12 @@ export default function SendScreen() {
   const message =
     amountText.trim() && amount === null
       ? "Enter an amount like 12.50."
+      : problem === "no-account"
+        ? `${toName.split(" ")[0]} has no Paylo account number saved. Add them again with it to send money.`
+        : problem === "over-limit"
+          ? `One payment can be up to ${formatMoney(TRANSFER_LIMIT)}.`
+          : failed
+            ? "This payment wasn't sent. Check your connection, then try again. It will not be sent twice."
       : problem === "too-much"
         ? `You have ${formatMoney(from.balance)} in ${from.name}.`
         : asked && problem === "no-amount"
@@ -61,12 +69,20 @@ export default function SendScreen() {
             ? "Choose who to send to."
             : null;
 
-  const submit = () => {
+  const submit = async () => {
+    if (busy) return;
     if (amount === null || problem) {
       setAsked(true);
       return;
     }
-    const result = sendMoney({ fromId: from.id, to, amount, note: note.trim() || undefined });
+    setBusy(true);
+    setFailed(false);
+    const result = await sendMoney({ fromId: from.id, to, amount, note: note.trim() || undefined });
+    setBusy(false);
+    if ("failed" in result) {
+      setFailed(true);
+      return;
+    }
     if ("problem" in result) {
       setAsked(true);
       return;
@@ -137,14 +153,17 @@ export default function SendScreen() {
             <TextInput
               autoFocus
               value={amountText}
-              onChangeText={setAmountText}
+              onChangeText={(t) => {
+                setAmountText(t);
+                setFailed(false);
+              }}
               placeholder="0.00"
               placeholderTextColor={c.mutedForeground}
               keyboardType="decimal-pad"
               inputMode="decimal"
               accessibilityLabel="Amount in dollars"
               returnKeyType="done"
-              onSubmitEditing={submit}
+              onSubmitEditing={() => void submit()}
               style={[{ flex: 1, minWidth: 0, minHeight: 64, fontSize: 52, fontWeight: "600", color: c.foreground, fontVariant: ["tabular-nums"], padding: 0 }, webNoOutline]}
             />
           </View>
@@ -194,8 +213,8 @@ export default function SendScreen() {
             prominent
             fullWidth
             systemImage="paperplane.fill"
-            label={amount && !problem ? `Send ${formatMoney(amount)} to ${toName.split(" ")[0]}` : "Send"}
-            onPress={submit}
+            label={busy ? "Sending" : amount && !problem ? `Send ${formatMoney(amount)} to ${toName.split(" ")[0]}` : "Send"}
+            onPress={() => void submit()}
           />
         </View>
       </View>

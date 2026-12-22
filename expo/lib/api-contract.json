@@ -21,6 +21,9 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 80
+          },
+          "accountNumber": {
+            "type": "string"
           }
         },
         "required": [
@@ -42,12 +45,144 @@
           },
           "handle": {
             "type": "string"
+          },
+          "accountNumber": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
           "id",
           "name",
-          "handle"
+          "handle",
+          "accountNumber"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getBank",
+      "method": "GET",
+      "path": "/api/public/bank",
+      "file": "src/routes/api/public/bank.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "accounts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "everyday",
+                    "savings"
+                  ]
+                },
+                "number": {
+                  "type": "string"
+                },
+                "balance": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "kind",
+                "number",
+                "balance"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "accountId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "symbol": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "accountId",
+                "title",
+                "symbol",
+                "amount",
+                "at",
+                "note"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "card": {
+            "type": "object",
+            "properties": {
+              "frozen": {
+                "type": "boolean"
+              },
+              "onlinePayments": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "frozen",
+              "onlinePayments"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "accounts",
+          "entries",
+          "card"
         ],
         "additionalProperties": false
       }
@@ -78,12 +213,19 @@
                 },
                 "handle": {
                   "type": "string"
+                },
+                "accountNumber": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
                 "id",
                 "name",
-                "handle"
+                "handle",
+                "accountNumber"
               ],
               "additionalProperties": false
             }
@@ -94,6 +236,104 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "setCard",
+      "method": "PATCH",
+      "path": "/api/public/bank/card",
+      "file": "src/routes/api/public/bank.card.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "frozen": {
+            "type": "boolean"
+          },
+          "onlinePayments": {
+            "type": "boolean"
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "frozen": {
+            "type": "boolean"
+          },
+          "onlinePayments": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "frozen",
+          "onlinePayments"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "transferMoney",
+      "method": "POST",
+      "path": "/api/public/bank/transfers",
+      "file": "src/routes/api/public/bank.transfers.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "fromId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "toAccountId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "toPersonId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "key": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "fromId",
+          "amount",
+          "key"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "entryId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "entryId"
+        ],
+        "additionalProperties": false
+      }
     }
   ],
   "sources": {
@@ -101,9 +341,13 @@
     "src/integrations/auth/setup.ts": "sha256:8c1ecff62a37f38631cc2e2a6e571e2d106c6408a867cb5b00f0759ae98fe3de",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
-    "src/lib/api-schemas/person.ts": "sha256:05e9102d3d01023790aaa6ca943c7d65502aa25477fff0dee3069408d914d763",
+    "src/lib/api-schemas/bank.ts": "sha256:112e0e070bba620cfffb41c3a94eae9b8b4dad59a94f33bdd5e099833fa58c9f",
+    "src/lib/api-schemas/person.ts": "sha256:9732cf2f4b4b433a9a53f4b0a6859638f0f5bf76b7a97d6d0721a2fe87adf8b1",
     "src/lib/lovable-auth-api.server.ts": "sha256:bd521db00ca8bf8fa889a4535dd45f6009f5f748d2a21471807f9218712070f8",
-    "src/routes/api/public/people.ts": "sha256:c48537d128ea063d0a897090c034a60e33a656e9dede6e43d859177cea0841fd",
+    "src/routes/api/public/bank.card.ts": "sha256:ade7b6338f0d7d697ea84fb43ed8127d968a8bdbea4e5589d62f3783bf6d230d",
+    "src/routes/api/public/bank.transfers.ts": "sha256:a0bae7a0799dc33ba8b6029706319d2036cf04448a0c56d2cdf9e88bcc33f839",
+    "src/routes/api/public/bank.ts": "sha256:f05f9bd52a77d2319b26ee4563feb13431ab93794a93a57d691af223a9d2bbca",
+    "src/routes/api/public/people.ts": "sha256:1792835c2f871b9c09cf59ab3c150a4addd490231c9de47403d4706f74baf54a",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
   }
 }

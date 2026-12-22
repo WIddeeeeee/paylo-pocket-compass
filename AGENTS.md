@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- The bank's ledger lives in Lovable Cloud tables (`bank_accounts`, `bank_transfers`, `bank_entries`, `bank_cards`). Why: the owner decided the whole bank runs in Lovable Cloud, not in an outside banking system.
+- Balances change only inside the database functions `bank_transfer` and `bank_deposit`; no route, server function or phone code writes `bank_accounts`, `bank_entries` or `bank_transfers` directly. Why: one checked, atomic path keeps balances and entries in step and append-only.
+- Customer-facing bank reads and writes go through the caller's own database client (row-level security), never the admin client. Why: a customer must only ever reach their own money.
+- The phone reaches data only through operations under `src/routes/api/public/` and `expo/lib/api.gen.ts`. Why: installed builds depend on that contract.
+- Signed-out phone screens show the example bank from `expo/lib/sample.ts`, flagged `example: true`; a signed-in customer never sees example money. Why: example money must never read as real.

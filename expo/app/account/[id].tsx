@@ -54,8 +54,12 @@ export default function AccountScreen() {
           </View>
           <View className="mx-margin mt-group rounded-card bg-card">
             <Serial label="Account number" value={groupDigits(account.number)} />
-            <View className="ml-inset h-hairline bg-border" />
-            <Serial label="Routing number" value={groupDigits(account.routing, 3)} />
+            {account.routing ? (
+              <>
+                <View className="ml-inset h-hairline bg-border" />
+                <Serial label="Routing number" value={groupDigits(account.routing, 3)} />
+              </>
+            ) : null}
           </View>
           <SectionTitle>Activity</SectionTitle>
         </View>

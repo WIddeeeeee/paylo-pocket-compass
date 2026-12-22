@@ -115,6 +115,9 @@ export default function MoneyScreen() {
           >
             Latest
           </SectionTitle>
+          {latest.length === 0 ? (
+            <Text className="px-margin text-[17px] leading-[22px] text-muted-foreground">Payments in and out of your Everyday account will show here.</Text>
+          ) : null}
           {latest.map((e, i) => (
             <View key={e.id}>
               {i > 0 ? <RowLine /> : null}

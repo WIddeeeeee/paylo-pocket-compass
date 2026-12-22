@@ -14,8 +14,166 @@ export type Database = {
   }
   public: {
     Tables: {
+      bank_accounts: {
+        Row: {
+          account_number: string
+          balance_cents: number
+          created_at: string
+          id: string
+          kind: string
+          name: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_number: string
+          balance_cents?: number
+          created_at?: string
+          id?: string
+          kind: string
+          name: string
+          user_id: string
+        }
+        Update: {
+          account_number?: string
+          balance_cents?: number
+          created_at?: string
+          id?: string
+          kind?: string
+          name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      bank_cards: {
+        Row: {
+          frozen: boolean
+          online_payments: boolean
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          frozen?: boolean
+          online_payments?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          frozen?: boolean
+          online_payments?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      bank_entries: {
+        Row: {
+          account_id: string
+          amount_cents: number
+          balance_after_cents: number
+          created_at: string
+          id: string
+          note: string | null
+          symbol: string
+          title: string
+          transfer_id: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          amount_cents: number
+          balance_after_cents: number
+          created_at?: string
+          id?: string
+          note?: string | null
+          symbol: string
+          title: string
+          transfer_id?: string | null
+          user_id: string
+        }
+        Update: {
+          account_id?: string
+          amount_cents?: number
+          balance_after_cents?: number
+          created_at?: string
+          id?: string
+          note?: string | null
+          symbol?: string
+          title?: string
+          transfer_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bank_entries_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "bank_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_entries_transfer_id_fkey"
+            columns: ["transfer_id"]
+            isOneToOne: false
+            referencedRelation: "bank_transfers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bank_transfers: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          from_account_id: string
+          id: string
+          idempotency_key: string
+          note: string | null
+          to_account_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          from_account_id: string
+          id?: string
+          idempotency_key: string
+          note?: string | null
+          to_account_id: string
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          from_account_id?: string
+          id?: string
+          idempotency_key?: string
+          note?: string | null
+          to_account_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bank_transfers_from_account_id_fkey"
+            columns: ["from_account_id"]
+            isOneToOne: false
+            referencedRelation: "bank_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_transfers_to_account_id_fkey"
+            columns: ["to_account_id"]
+            isOneToOne: false
+            referencedRelation: "bank_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       saved_people: {
         Row: {
+          account_number: string | null
           created_at: string
           handle: string
           id: string
@@ -24,6 +182,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          account_number?: string | null
           created_at?: string
           handle: string
           id?: string
@@ -31,6 +190,7 @@ export type Database = {
           user_id?: string
         }
         Update: {
+          account_number?: string | null
           created_at?: string
           handle?: string
           id?: string
@@ -44,7 +204,34 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      bank_deposit: {
+        Args: {
+          p_account_number: string
+          p_amount_cents: number
+          p_title: string
+        }
+        Returns: string
+      }
+      bank_new_account_number: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      bank_open_accounts: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      bank_transfer: {
+        Args: {
+          p_amount_cents: number
+          p_from: string
+          p_key: string
+          p_label?: string
+          p_note?: string
+          p_to_account?: string
+          p_to_number?: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never

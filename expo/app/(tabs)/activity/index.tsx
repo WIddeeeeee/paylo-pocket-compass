@@ -15,6 +15,7 @@ export default function ActivityScreen() {
   const bank = useBank();
   const clearance = useTabBarClearance();
   const [query, setQuery] = useState("");
+  const everydayId = bank.accounts.find((a) => a.kind === "everyday")?.id;
   const names = useMemo(() => new Map(bank.accounts.map((a) => [a.id, a.name])), [bank.accounts]);
   const sections = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -56,7 +57,7 @@ export default function ActivityScreen() {
         renderItem={({ item }) => (
           <EntryRow
             entry={item}
-            detail={item.accountId === "everyday" ? undefined : names.get(item.accountId)}
+            detail={item.accountId === everydayId ? undefined : names.get(item.accountId)}
             onPress={() => router.push(`/entry/${item.id}`)}
           />
         )}

@@ -5,7 +5,8 @@ export type Account = {
   name: string;
   kind: "everyday" | "savings";
   number: string;
-  routing: string;
+  /** Only the example accounts carry one. */
+  routing?: string;
   balance: number;
 };
 
@@ -23,7 +24,7 @@ export type Entry = {
 };
 
 export type Bill = { id: string; title: string; symbol: string; amount: number; dueAt: number };
-export type Payee = { id: string; name: string; handle: string };
+export type Payee = { id: string; name: string; handle: string; /** Their Paylo account number; real money needs it. */ accountNumber?: string | null };
 
 export type Bank = {
   accounts: Account[];
@@ -39,7 +40,10 @@ export type Bank = {
 
 export type SendTarget = { payeeId: string } | { accountId: string };
 export type SendInput = { fromId: string; to: SendTarget; amount: number; note?: string; now: number; id: string };
-export type SendProblem = "no-amount" | "too-much" | "same-account" | "unknown";
+export type SendProblem = "no-amount" | "too-much" | "same-account" | "unknown" | "over-limit" | "no-account";
+
+/** The most one real transfer may move, in cents. Lovable Cloud enforces the same cap. */
+export const TRANSFER_LIMIT = 1_000_000;
 
 const DAY = 86_400_000;
 
@@ -80,7 +84,14 @@ export function checkSend(bank: Bank, input: Pick<SendInput, "fromId" | "to" | "
   if ("accountId" in input.to) {
     if (input.to.accountId === input.fromId) return "same-account";
     if (!bank.accounts.some((a) => a.id === ("accountId" in input.to ? input.to.accountId : ""))) return "unknown";
-  } else if (!bank.payees.some((p) => p.id === ("payeeId" in input.to ? input.to.payeeId : ""))) return "unknown";
+  } else {
+    const payeeId = input.to.payeeId;
+    const payee = bank.payees.find((p) => p.id === payeeId);
+    if (!payee) return "unknown";
+    // Real money goes to a Paylo account number; a saved name alone is not enough.
+    if (!bank.example && !payee.accountNumber) return "no-account";
+  }
+  if (!bank.example && input.amount > TRANSFER_LIMIT) return "over-limit";
   if (input.amount > from.balance) return "too-much";
   return null;
 }

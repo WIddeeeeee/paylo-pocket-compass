@@ -11,8 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth.$'
+import { Route as ApiPublicBankRouteImport } from './routes/api/public/bank'
 import { Route as ApiPublicPeopleRouteImport } from './routes/api/public/people'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicBankCardRouteImport } from './routes/api/public/bank.card'
+import { Route as ApiPublicBankTransfersRouteImport } from './routes/api/public/bank.transfers'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,6 +25,11 @@ const IndexRoute = IndexRouteImport.update({
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicBankRoute = ApiPublicBankRouteImport.update({
+  id: '/api/public/bank',
+  path: '/api/public/bank',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicPeopleRoute = ApiPublicPeopleRouteImport.update({
@@ -34,42 +42,79 @@ const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   path: '/api/public/version',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicBankCardRoute = ApiPublicBankCardRouteImport.update({
+  id: '/card',
+  path: '/card',
+  getParentRoute: () => ApiPublicBankRoute,
+} as any)
+const ApiPublicBankTransfersRoute = ApiPublicBankTransfersRouteImport.update({
+  id: '/transfers',
+  path: '/transfers',
+  getParentRoute: () => ApiPublicBankRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/public/bank': typeof ApiPublicBankRouteWithChildren
   '/api/public/people': typeof ApiPublicPeopleRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/bank/card': typeof ApiPublicBankCardRoute
+  '/api/public/bank/transfers': typeof ApiPublicBankTransfersRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/public/bank': typeof ApiPublicBankRouteWithChildren
   '/api/public/people': typeof ApiPublicPeopleRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/bank/card': typeof ApiPublicBankCardRoute
+  '/api/public/bank/transfers': typeof ApiPublicBankTransfersRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/public/bank': typeof ApiPublicBankRouteWithChildren
   '/api/public/people': typeof ApiPublicPeopleRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/bank/card': typeof ApiPublicBankCardRoute
+  '/api/public/bank/transfers': typeof ApiPublicBankTransfersRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/auth/$' | '/api/public/people' | '/api/public/version'
+  fullPaths:
+    | '/'
+    | '/api/auth/$'
+    | '/api/public/bank'
+    | '/api/public/people'
+    | '/api/public/version'
+    | '/api/public/bank/card'
+    | '/api/public/bank/transfers'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/auth/$' | '/api/public/people' | '/api/public/version'
+  to:
+    | '/'
+    | '/api/auth/$'
+    | '/api/public/bank'
+    | '/api/public/people'
+    | '/api/public/version'
+    | '/api/public/bank/card'
+    | '/api/public/bank/transfers'
   id:
     | '__root__'
     | '/'
     | '/api/auth/$'
+    | '/api/public/bank'
     | '/api/public/people'
     | '/api/public/version'
+    | '/api/public/bank/card'
+    | '/api/public/bank/transfers'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiPublicBankRoute: typeof ApiPublicBankRouteWithChildren
   ApiPublicPeopleRoute: typeof ApiPublicPeopleRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
@@ -90,6 +135,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/bank': {
+      id: '/api/public/bank'
+      path: '/api/public/bank'
+      fullPath: '/api/public/bank'
+      preLoaderRoute: typeof ApiPublicBankRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/people': {
       id: '/api/public/people'
       path: '/api/public/people'
@@ -104,12 +156,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicVersionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/bank/card': {
+      id: '/api/public/bank/card'
+      path: '/card'
+      fullPath: '/api/public/bank/card'
+      preLoaderRoute: typeof ApiPublicBankCardRouteImport
+      parentRoute: typeof ApiPublicBankRoute
+    }
+    '/api/public/bank/transfers': {
+      id: '/api/public/bank/transfers'
+      path: '/transfers'
+      fullPath: '/api/public/bank/transfers'
+      preLoaderRoute: typeof ApiPublicBankTransfersRouteImport
+      parentRoute: typeof ApiPublicBankRoute
+    }
   }
 }
+
+interface ApiPublicBankRouteChildren {
+  ApiPublicBankCardRoute: typeof ApiPublicBankCardRoute
+  ApiPublicBankTransfersRoute: typeof ApiPublicBankTransfersRoute
+}
+
+const ApiPublicBankRouteChildren: ApiPublicBankRouteChildren = {
+  ApiPublicBankCardRoute: ApiPublicBankCardRoute,
+  ApiPublicBankTransfersRoute: ApiPublicBankTransfersRoute,
+}
+
+const ApiPublicBankRouteWithChildren = ApiPublicBankRoute._addFileChildren(
+  ApiPublicBankRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiPublicBankRoute: ApiPublicBankRouteWithChildren,
   ApiPublicPeopleRoute: ApiPublicPeopleRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
 }

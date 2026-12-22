@@ -57,3 +57,29 @@ test("left after bills takes off only the bills due in the next two weeks", () =
   expect(leftAfterBills(384_752, bank.bills, NOW)).toBe(384_752 - 6_500 - 9_200 - 145_000);
   expect(leftAfterBills(384_752, bank.bills, NOW, 5)).toBe(384_752 - 6_500);
 });
+
+describe("sending real money", () => {
+  const real = (): ReturnType<typeof sampleBank> => {
+    const bank = sampleBank(NOW);
+    return {
+      ...bank,
+      example: false,
+      accounts: bank.accounts.map((a) => ({ ...a, balance: 5_000_000 })),
+      payees: [
+        { id: "p1", name: "Maya Okafor", handle: "@maya", accountNumber: "004418207731" },
+        { id: "p2", name: "Daniel Reyes", handle: "@danielr", accountNumber: null },
+      ],
+    };
+  };
+  test("a person without a Paylo account number cannot be paid", () => {
+    expect(checkSend(real(), { fromId: "everyday", to: { payeeId: "p2" }, amount: 100 })).toBe("no-account");
+    expect(checkSend(real(), { fromId: "everyday", to: { payeeId: "p1" }, amount: 100 })).toBeNull();
+  });
+  test("one transfer moves at most $10,000", () => {
+    expect(checkSend(real(), { fromId: "everyday", to: { payeeId: "p1" }, amount: 1_000_000 })).toBeNull();
+    expect(checkSend(real(), { fromId: "everyday", to: { payeeId: "p1" }, amount: 1_000_001 })).toBe("over-limit");
+  });
+  test("example accounts keep their own rules", () => {
+    expect(checkSend(sampleBank(NOW), { fromId: "everyday", to: { payeeId: "p2" }, amount: 100 })).toBeNull();
+  });
+});

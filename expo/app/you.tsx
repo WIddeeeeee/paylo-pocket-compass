@@ -93,7 +93,7 @@ export default function YouScreen() {
           </>
         ) : (
           <>
-            <Text className="text-[15px] leading-[20px] text-muted-foreground">Sign in with Google to keep the people you pay with your Paylo account.</Text>
+            <Text className="text-[15px] leading-[20px] text-muted-foreground">Sign in with Google to open your Paylo accounts and send real money.</Text>
             <Button disabled={busy} onPress={() => run(signIn)}>
               {busy ? "Signing in" : "Sign in"}
             </Button>

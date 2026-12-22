@@ -18,7 +18,8 @@ import { LovableApiGate } from "../components/lovable-api-gate";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
-import { PeopleSync } from "../lib/account";
+import { BankSync } from "../lib/account";
+import { BankGate } from "../components/paylo/BankGate";
 import { useHeaderOptions } from "../lib/nav";
 import { navigationThemes, palette, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
@@ -90,9 +91,10 @@ export default function RootLayout() {
                 <ReduceMotionSync />
                 <OSBridge />
                 <StatusBar style="auto" />
-                <PeopleSync />
+                <BankSync />
                 <ExpandHost>
                  <LovableApiGate>
+                  <BankGate>
                   <Stack
                     screenOptions={{
                       headerShown: false,
@@ -115,6 +117,7 @@ export default function RootLayout() {
                       }}
                     />
                   </Stack>
+                  </BankGate>
                  </LovableApiGate>
                 </ExpandHost>
                 <ToastHost />

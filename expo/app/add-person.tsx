@@ -18,6 +18,7 @@ export default function AddPersonScreen() {
   const session = useLovableSession();
   const [name, setName] = useState("");
   const [handle, setHandle] = useState("");
+  const [number, setNumber] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -27,10 +28,16 @@ export default function AddPersonScreen() {
       setProblem("Enter their name and their Paylo username.");
       return;
     }
+    // Typed with spaces or dashes, as it is read out.
+    const accountNumber = number.replace(/[\s-]/g, "");
+    if (!/^\d{12}$/.test(accountNumber)) {
+      setProblem("Enter their 12-digit Paylo account number.");
+      return;
+    }
     setBusy(true);
     setProblem(null);
     try {
-      const person = await addPerson({ name: name.trim(), handle: handle.trim() });
+      const person = await addPerson({ name: name.trim(), handle: handle.trim(), accountNumber });
       addPayee(person);
       router.back();
     } catch (error) {
@@ -70,10 +77,22 @@ export default function AddPersonScreen() {
           autoCapitalize="none"
           autoCorrect={false}
           maxLength={80}
+          returnKeyType="next"
+          className="text-[17px]"
+        />
+        <Input
+          value={number}
+          onChangeText={setNumber}
+          placeholder="Paylo account number"
+          accessibilityLabel="Paylo account number"
+          keyboardType="number-pad"
+          inputMode="numeric"
+          maxLength={20}
           returnKeyType="done"
           onSubmitEditing={save}
           className="text-[17px]"
         />
+        <Text className="text-[13px] leading-[18px] text-muted-foreground">Twelve digits. They can find it in Paylo under You, then their account.</Text>
         {problem ? (
           <Text accessibilityLiveRegion="polite" className="text-[15px] leading-[20px] text-destructive">
             {problem}
